@@ -28,7 +28,9 @@ const API_URL = import.meta.env.VITE_BACKEND_URL || "https://fitzone-gym-one-pea
 
 const Dashboard = () => {
   const [member, setMember] = useState(null);
+  const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [announcementsLoading, setAnnouncementsLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Fetch Member Profile
@@ -56,8 +58,33 @@ const Dashboard = () => {
     }
   };
 
+  // Fetch Latest Published Announcements
+  const fetchAnnouncements = async () => {
+    try {
+      setAnnouncementsLoading(true);
+
+      const response = await fetch(`${API_URL}/announcements/published`, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to fetch announcements");
+      }
+
+      setAnnouncements((data.announcements || []).slice(0, 3));
+    } catch (error) {
+      console.error("Dashboard Announcements Error:", error);
+    } finally {
+      setAnnouncementsLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchMemberProfile();
+    fetchAnnouncements();
   }, []);
 
   // Calculate Remaining Days
@@ -133,31 +160,6 @@ const Dashboard = () => {
 
   const membershipStatus =
     member.status === "Active" && daysRemaining > 0 ? "Active" : "Expired";
-
-  // Temporary announcements until announcement API is connected
-  const announcements = [
-    {
-      title: "Gym Timing Update",
-      description:
-        "Please check with the gym reception for the latest gym timings.",
-      date: "Latest Update",
-      type: "Important",
-    },
-    {
-      title: "Fitness Training",
-      description:
-        "Stay consistent with your workouts and follow your fitness routine.",
-      date: "Gym Notice",
-      type: "General",
-    },
-    {
-      title: "Gym Maintenance",
-      description:
-        "Please contact the gym reception for maintenance-related updates.",
-      date: "Gym Notice",
-      type: "General",
-    },
-  ];
 
   return (
     <div className={styles.dashboardPage}>
@@ -488,32 +490,41 @@ const Dashboard = () => {
               </Link>
             </div>
 
-            <div className={styles.announcementGrid}>
-              {announcements.map((announcement, index) => (
-                <div className={styles.announcementCard} key={index}>
-                  <div className={styles.announcementTop}>
-                    <FaBullhorn />
-                    <span
-                      className={
-                        announcement.type === "Important"
-                          ? styles.importantBadge
-                          : styles.generalBadge
-                      }
-                    >
-                      {announcement.type}
+            {announcementsLoading ? (
+              <p>Loading announcements...</p>
+            ) : announcements.length === 0 ? (
+              <p>No announcements available.</p>
+            ) : (
+              <div className={styles.announcementGrid}>
+                {announcements.map((announcement) => (
+                  <div
+                    className={styles.announcementCard}
+                    key={announcement._id}
+                  >
+                    <div className={styles.announcementTop}>
+                      <FaBullhorn />
+                      <span
+                        className={
+                          announcement.category === "Important"
+                            ? styles.importantBadge
+                            : styles.generalBadge
+                        }
+                      >
+                        {announcement.category || "General"}
+                      </span>
+                    </div>
+
+                    <h3>{announcement.title}</h3>
+                    <p>{announcement.description}</p>
+
+                    <span className={styles.announcementDate}>
+                      <FaCalendarAlt />
+                      {formatDate(announcement.createdAt)}
                     </span>
                   </div>
-
-                  <h3>{announcement.title}</h3>
-                  <p>{announcement.description}</p>
-
-                  <span className={styles.announcementDate}>
-                    <FaCalendarAlt />
-                    {announcement.date}
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Footer */}
