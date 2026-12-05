@@ -15,6 +15,9 @@ import dashboardRouter from "./routes/dashboard.route.js";
 import memberAuthRouter from "./routes/memberAuth.route.js";
 import memberDashboardRouter from "./routes/memberDashboard.route.js";
 import announcementRouter from "./routes/announcement.route.js";
+import financeRouter from "./routes/financeRoutes.js";
+import incomeRouter from "./routes/incomeRoutes.js";
+import expenseRouter from "./routes/expenseRoutes.js";
 
 dotenv.config();
 
@@ -74,6 +77,9 @@ app.use("/api/dashboard", dashboardRouter);
 app.use("/api/member-auth", memberAuthRouter);
 app.use("/api/member-dashboard", memberDashboardRouter);
 app.use("/api/announcements", announcementRouter);
+app.use("/api/finance", financeRouter);
+app.use("/api/income", incomeRouter);
+app.use("/api/expense", expenseRouter);
 
 // Test API
 app.get("/", (req, res) => {

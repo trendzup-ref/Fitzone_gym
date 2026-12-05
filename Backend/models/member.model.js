@@ -58,6 +58,29 @@ const memberSchema = new mongoose.Schema(
       required: [true, "Payment method is required"],
     },
 
+    totalFee: {
+      type: Number,
+      default: 0,
+      min: [0, "Total fee cannot be negative"],
+    },
+
+    amountPaid: {
+      type: Number,
+      default: 0,
+      min: [0, "Amount paid cannot be negative"],
+    },
+
+    paymentDueDate: {
+      type: Date,
+      default: Date.now,
+    },
+
+    paymentStatus: {
+      type: String,
+      enum: ["Paid", "Partially Paid", "Pending", "Overdue"],
+      default: "Pending",
+    },
+
     image: {
       type: String,
       default: "",

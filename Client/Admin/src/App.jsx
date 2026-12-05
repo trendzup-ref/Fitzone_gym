@@ -30,6 +30,13 @@ import EditMembership from "./pages/membership/EditMembership/EditMembership";
 
 import Announcements from "./pages/Announcements/Announcements";
 
+import FinanceLayout from "./pages/Finance/FinanceLayout";
+import FinanceOverview from "./pages/Finance/FinanceOverview";
+import IncomeManagement from "./pages/Finance/IncomeManagement";
+import ExpenseManagement from "./pages/Finance/ExpenseManagement";
+import PendingPayments from "./pages/Finance/PendingPayments";
+import TransactionHistory from "./pages/Finance/TransactionHistory";
+
 // Admin Layout
 const AdminLayout = () => {
   return (
@@ -125,6 +132,15 @@ const App = () => {
 
 
           <Route path="/admin/announcements" element={<Announcements />}/>
+
+            {/* Finance Management */}
+            <Route path="/admin/finance" element={<FinanceLayout />}>
+              <Route index element={<FinanceOverview />} />
+              <Route path="income" element={<IncomeManagement />} />
+              <Route path="expenses" element={<ExpenseManagement />} />
+              <Route path="pending-payments" element={<PendingPayments />} />
+              <Route path="transactions" element={<TransactionHistory />} />
+            </Route>
           </Route>
         </Route>
 

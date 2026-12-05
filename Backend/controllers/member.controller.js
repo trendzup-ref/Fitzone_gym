@@ -1,7 +1,12 @@
 import Member from "../models/member.model.js";
 import Membership from "../models/membership.model.js";
+import Income from "../models/income.model.js";
 import cloudinary from "../config/cloudinary.js";
 import { Readable } from "stream";
+import {
+  computePaymentStatus,
+  generateUniqueCode,
+} from "../utils/financeHelper.js";
 
 // Cloudinary Image Upload Helper
 const uploadImage = (file) => {
@@ -137,6 +142,29 @@ export const addMember = async (req, res) => {
       membershipPlan.month
     );
 
+    const totalFee = Number(membershipPlan.price) || 0;
+    const rawAmountPaid =
+      req.body.amountPaid !== undefined && req.body.amountPaid !== ""
+        ? Number(req.body.amountPaid)
+        : totalFee;
+
+    if (isNaN(rawAmountPaid) || rawAmountPaid < 0 || rawAmountPaid > totalFee) {
+      return res.status(400).json({
+        success: false,
+        message: "Amount paid must be between 0 and the membership price.",
+      });
+    }
+
+    const dueDate = req.body.paymentDueDate
+      ? new Date(req.body.paymentDueDate)
+      : selectedJoinDate;
+
+    const paymentStatus = computePaymentStatus(
+      totalFee,
+      rawAmountPaid,
+      dueDate
+    );
+
     // Create Member
     const member = await Member.create({
       name,
@@ -146,11 +174,29 @@ export const addMember = async (req, res) => {
       gender,
       membership,
       payment,
+      totalFee,
+      amountPaid: rawAmountPaid,
+      paymentDueDate: dueDate,
+      paymentStatus,
       image: imageResult.secure_url,
       joinDate: selectedJoinDate,
       membershipExpiryDate: expiryDate,
       status: expiryDate > new Date() ? "Active" : "Expired",
     });
+
+    if (rawAmountPaid > 0) {
+      const mappedPaymentMethod = payment === "Cash" ? "Cash" : "UPI";
+      await Income.create({
+        transactionId: generateUniqueCode("INC"),
+        member: member._id,
+        incomeType: "Membership Payment",
+        amount: rawAmountPaid,
+        paymentMethod: mappedPaymentMethod,
+        paymentDate: selectedJoinDate,
+        description: `Initial membership payment for ${membershipPlan.name}`,
+        status: "Completed",
+      });
+    }
 
     return res.status(201).json({
       success: true,
