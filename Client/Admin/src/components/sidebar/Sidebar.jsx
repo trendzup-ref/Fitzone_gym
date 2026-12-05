@@ -9,7 +9,8 @@ import {
   FaBars,
   FaTimes,
   FaIdCard ,
-  FaBullhorn
+  FaBullhorn ,
+  FaDollarSign 
 } from "react-icons/fa";
 
 import styles from "./Sidebar.module.css";
@@ -46,7 +47,8 @@ const handleLogout = async () => {
     { name: "Membership", path: "/admin/membership", icon: <FaIdCard /> },
     { name: "Trainers", path: "/admin/trainers", icon: <FaDumbbell /> },
     { name: "Inquiries", path: "/admin/inquiries", icon: <FaComments /> },
-    { name : "Announcements" , path: "/admin/announcements" , icon: <FaBullhorn/> }
+    { name : "Announcements" , path: "/admin/announcements" , icon: <FaBullhorn/> },
+    {name : "Finance" , path : "/admin/finance" , icon : <FaDollarSign />}
   ];
 
   return (
