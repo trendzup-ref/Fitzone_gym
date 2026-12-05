@@ -3,6 +3,7 @@ import Expense from "../models/expense.model.js";
 import Member from "../models/member.model.js";
 import {
   computePaymentStatus,
+  ensureAllTrainerSalaryExpenses,
   generateUniqueCode,
   isValidObjectId,
   resolveDateRange,
@@ -14,14 +15,24 @@ import {
  * Compute pending balance info for a populated member document.
  */
 const formatMemberPaymentInfo = (member) => {
+  const planPrice = member.membership?.price || 0;
   const totalFee =
-    member.totalFee && member.totalFee > 0
-      ? member.totalFee
-      : member.membership?.price || 0;
+    member.totalFee && member.totalFee > 0 ? member.totalFee : planPrice;
   const amountPaid = Math.max(0, member.amountPaid || 0);
-  const remainingBalance = Math.max(0, totalFee - amountPaid);
-  const dueDate = member.paymentDueDate || member.joinDate || member.createdAt;
-  const paymentStatus = computePaymentStatus(totalFee, amountPaid, dueDate);
+  let remainingBalance = Math.max(0, totalFee - amountPaid);
+  let dueDate = member.paymentDueDate || member.joinDate || member.createdAt;
+  let paymentStatus = computePaymentStatus(totalFee, amountPaid, dueDate);
+
+  const isMembershipExpired =
+    member.status === "Expired" ||
+    (member.membershipExpiryDate &&
+      new Date(member.membershipExpiryDate) < new Date());
+
+  if (isMembershipExpired && remainingBalance === 0 && planPrice > 0) {
+    remainingBalance = planPrice;
+    dueDate = member.membershipExpiryDate || dueDate;
+    paymentStatus = "Overdue";
+  }
 
   return {
     _id: member._id,
@@ -53,6 +64,8 @@ const formatMemberPaymentInfo = (member) => {
  */
 export const getFinanceOverview = async (req, res) => {
   try {
+    await ensureAllTrainerSalaryExpenses();
+
     const { range = "all", startDate = "", endDate = "" } = req.query;
 
     const { startDate: resolvedStart, endDate: resolvedEnd } = resolveDateRange({
@@ -143,6 +156,8 @@ export const getFinanceOverview = async (req, res) => {
  */
 export const getMonthlySummary = async (req, res) => {
   try {
+    await ensureAllTrainerSalaryExpenses();
+
     const monthsCount = parseInt(req.query.months, 10) === 6 ? 6 : 12;
     const now = new Date();
     const startOfPeriod = new Date(
@@ -250,6 +265,8 @@ export const getMonthlySummary = async (req, res) => {
  */
 export const getRecentTransactions = async (req, res) => {
   try {
+    await ensureAllTrainerSalaryExpenses();
+
     const {
       type = "all",
       search = "",
@@ -549,9 +566,9 @@ export const recordMemberPayment = async (req, res) => {
         .session(session);
 
       if (incomeType === "Membership Renewal" && memberDoc.membership) {
-        memberDoc.totalFee =
-          (memberDoc.totalFee || memberDoc.membership.price || 0) +
-          numericAmount;
+        const priorPaid = memberDoc.amountPaid || 0;
+        const renewalPlanPrice = memberDoc.membership.price || numericAmount;
+        memberDoc.totalFee = priorPaid + Math.max(renewalPlanPrice, numericAmount);
         const baseDate =
           memberDoc.membershipExpiryDate &&
           new Date(memberDoc.membershipExpiryDate) > new Date()

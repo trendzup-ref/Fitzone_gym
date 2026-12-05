@@ -63,6 +63,12 @@ const expenseSchema = new mongoose.Schema(
       default: "",
     },
 
+    trainer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Trainer",
+      default: null,
+    },
+
     isDeleted: {
       type: Boolean,
       default: false,

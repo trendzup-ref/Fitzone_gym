@@ -2,6 +2,8 @@ import crypto from "crypto";
 import mongoose from "mongoose";
 import Member from "../models/member.model.js";
 import Income from "../models/income.model.js";
+import Expense from "../models/expense.model.js";
+import Trainer from "../models/trainer.model.js";
 
 export const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -174,4 +176,71 @@ export const runWithOptionalTransaction = async (fn) => {
   } finally {
     await session.endSession();
   }
+};
+
+/**
+ * Syncs a single trainer's salary with an Expense record under Staff Salaries.
+ */
+export const syncTrainerSalaryExpense = async (trainer) => {
+  if (!trainer?._id) return;
+
+  const existing = await Expense.findOne({ trainer: trainer._id });
+  const isActiveWithSalary =
+    trainer.status === "Active" && Number(trainer.salary) > 0;
+
+  if (isActiveWithSalary) {
+    const title = `Trainer Salary - ${trainer.name}`;
+    const description = `Auto-recorded salary for ${trainer.name} (${trainer.role})`;
+
+    if (!existing) {
+      await Expense.create({
+        expenseId: generateUniqueCode("EXP"),
+        title,
+        category: "Staff Salaries",
+        amount: Number(trainer.salary),
+        paymentMethod: "Bank Transfer",
+        expenseDate: trainer.joinDate || new Date(),
+        description,
+        trainer: trainer._id,
+      });
+    } else if (!existing.isDeleted) {
+      existing.title = title;
+      existing.amount = Number(trainer.salary);
+      existing.description = description;
+      await existing.save();
+    }
+  } else if (existing && !existing.isDeleted) {
+    existing.isDeleted = true;
+    await existing.save();
+  }
+};
+
+/**
+ * Ensures all existing active trainers with salary > 0 have a linked Staff Salaries expense.
+ */
+export const ensureAllTrainerSalaryExpenses = async () => {
+  const [activeTrainers, existingTrainerIds] = await Promise.all([
+    Trainer.find({ status: "Active", salary: { $gt: 0 } }).lean(),
+    Expense.distinct("trainer", { trainer: { $ne: null } }),
+  ]);
+
+  const linkedSet = new Set(existingTrainerIds.map((id) => id.toString()));
+  const missing = activeTrainers.filter(
+    (t) => !linkedSet.has(t._id.toString())
+  );
+
+  if (missing.length === 0) return;
+
+  await Expense.insertMany(
+    missing.map((trainer) => ({
+      expenseId: generateUniqueCode("EXP"),
+      title: `Trainer Salary - ${trainer.name}`,
+      category: "Staff Salaries",
+      amount: Number(trainer.salary),
+      paymentMethod: "Bank Transfer",
+      expenseDate: trainer.joinDate || trainer.createdAt || new Date(),
+      description: `Auto-recorded salary for ${trainer.name} (${trainer.role})`,
+      trainer: trainer._id,
+    }))
+  );
 };

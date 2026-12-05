@@ -1,6 +1,8 @@
 import Trainer from "../models/trainer.model.js";
+import Expense from "../models/expense.model.js";
 import cloudinary from "../config/cloudinary.js";
 import { Readable } from "stream";
+import { syncTrainerSalaryExpense } from "../utils/financeHelper.js";
 
 // Validate MongoDB ObjectId
 const isValidId = (id) => {
@@ -120,6 +122,8 @@ export const addTrainer = async (req, res) => {
       image: uploadedImage.secure_url,
       imagePublicId: uploadedImage.public_id,
     });
+
+    await syncTrainerSalaryExpense(trainer);
 
     return res.status(201).json({
       success: true,
@@ -351,6 +355,8 @@ if (address !== undefined) {
       await trainer.save();
     }
 
+    await syncTrainerSalaryExpense(trainer);
+
     return res.status(200).json({
       success: true,
       message: "Trainer updated successfully.",
@@ -392,6 +398,11 @@ export const deleteTrainer = async (req, res) => {
     }
 
     await deleteImage(trainer.imagePublicId);
+
+    await Expense.updateMany(
+      { trainer: trainer._id, isDeleted: false },
+      { $set: { isDeleted: true } }
+    );
 
     await trainer.deleteOne();
 

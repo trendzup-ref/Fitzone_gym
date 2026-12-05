@@ -3,6 +3,7 @@ import Expense, {
   EXPENSE_PAYMENT_METHODS,
 } from "../models/expense.model.js";
 import {
+  ensureAllTrainerSalaryExpenses,
   generateUniqueCode,
   isValidObjectId,
   resolveDateRange,
@@ -82,6 +83,8 @@ export const addExpense = async (req, res) => {
  */
 export const getExpenseList = async (req, res) => {
   try {
+    await ensureAllTrainerSalaryExpenses();
+
     const {
       search = "",
       category = "",

@@ -88,14 +88,15 @@ const PendingPayments = () => {
 
   const openPaymentModal = (member) => {
     setPayTarget(member);
+    const isExpired = member.status === "Expired";
     setPayForm({
       amount: member.remainingBalance > 0 ? member.remainingBalance : "",
       paymentMethod: "UPI",
       paymentDate: toInputDate(),
       incomeType:
-        member.remainingBalance > 0
-          ? "Membership Payment"
-          : "Membership Renewal",
+        isExpired || member.remainingBalance === 0
+          ? "Membership Renewal"
+          : "Membership Payment",
       description: "",
     });
   };

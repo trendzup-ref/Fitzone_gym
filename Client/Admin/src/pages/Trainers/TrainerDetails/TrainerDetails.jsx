@@ -68,8 +68,12 @@ const TrainerDetails = () => {
   // Loading
   if (loading) {
     return (
-      <div className={styles.notFound}>
-        <h2>Loading Trainer Details...</h2>
+      <div className={styles.container}>
+        <div className={styles.loadingContainer}>
+          <div className={styles.spinner} />
+          <h2>Loading Trainer Details...</h2>
+          <p>Please wait while we fetch the trainer profile.</p>
+        </div>
       </div>
     );
   }
@@ -77,13 +81,15 @@ const TrainerDetails = () => {
   // Error
   if (error) {
     return (
-      <div className={styles.notFound}>
-        <h2>Something Went Wrong</h2>
-        <p>{error}</p>
+      <div className={styles.container}>
+        <div className={styles.notFound}>
+          <h2>Something Went Wrong</h2>
+          <p>{error}</p>
 
-        <button onClick={() => navigate("/admin/trainers")}>
-          Back to Trainers
-        </button>
+          <button onClick={() => navigate("/admin/trainers")}>
+            Back to Trainers
+          </button>
+        </div>
       </div>
     );
   }
@@ -91,13 +97,15 @@ const TrainerDetails = () => {
   // Trainer not found
   if (!trainer) {
     return (
-      <div className={styles.notFound}>
-        <h2>Trainer Not Found</h2>
-        <p>The requested trainer details are unavailable.</p>
+      <div className={styles.container}>
+        <div className={styles.notFound}>
+          <h2>Trainer Not Found</h2>
+          <p>The requested trainer details are unavailable.</p>
 
-        <button onClick={() => navigate("/admin/trainers")}>
-          Back to Trainers
-        </button>
+          <button onClick={() => navigate("/admin/trainers")}>
+            Back to Trainers
+          </button>
+        </div>
       </div>
     );
   }
