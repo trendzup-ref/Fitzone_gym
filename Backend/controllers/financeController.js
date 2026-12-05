@@ -222,7 +222,6 @@ export const getMonthlySummary = async (req, res) => {
       summary.push({
         month: date.toLocaleString("en-US", {
           month: "short",
-          year: "2-digit",
         }),
         year,
         monthNumber: month,

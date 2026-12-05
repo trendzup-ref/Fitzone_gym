@@ -231,9 +231,10 @@ const FinanceOverview = () => {
                 />
                 <XAxis
                   dataKey="month"
+                  interval={0}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#9ca3af", fontSize: 12 }}
+                  tick={{ fill: "#9ca3af", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
@@ -273,9 +274,10 @@ const FinanceOverview = () => {
                 />
                 <XAxis
                   dataKey="month"
+                  interval={0}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#9ca3af", fontSize: 12 }}
+                  tick={{ fill: "#9ca3af", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
@@ -317,9 +319,10 @@ const FinanceOverview = () => {
                 />
                 <XAxis
                   dataKey="month"
+                  interval={0}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#9ca3af", fontSize: 12 }}
+                  tick={{ fill: "#9ca3af", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
