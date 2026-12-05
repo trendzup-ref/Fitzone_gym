@@ -68,8 +68,12 @@ const MemberDetails = () => {
   // Loading
   if (loading) {
     return (
-      <div className={styles.notFound}>
-        <h2>Loading member details...</h2>
+      <div className={styles.container}>
+        <div className={styles.loadingContainer}>
+          <div className={styles.spinner} />
+          <h2>Loading member details...</h2>
+          <p>Please wait while we fetch the member profile.</p>
+        </div>
       </div>
     );
   }
@@ -77,16 +81,18 @@ const MemberDetails = () => {
   // Error
   if (error || !member) {
     return (
-      <div className={styles.notFound}>
-        <h2>{error ? "Something Went Wrong" : "Member Not Found"}</h2>
+      <div className={styles.container}>
+        <div className={styles.notFound}>
+          <h2>{error ? "Something Went Wrong" : "Member Not Found"}</h2>
 
-        <p>
-          {error || "The requested member details are unavailable."}
-        </p>
+          <p>
+            {error || "The requested member details are unavailable."}
+          </p>
 
-        <button onClick={() => navigate("/admin/members")}>
-          Back to Members
-        </button>
+          <button onClick={() => navigate("/admin/members")}>
+            Back to Members
+          </button>
+        </div>
       </div>
     );
   }
